@@ -3,6 +3,7 @@ package prim
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"slices"
 	"strings"
 	"time"
@@ -64,6 +65,14 @@ func (c *Client) Monitoring(ctx context.Context, zda string) ([]proto.StopMonito
 		journey := stop.Journey
 		if journey.Monitored.ArrivalTime == nil && journey.Monitored.DepartureTime == nil {
 			return nil, false, errors.New("arrival time and departure time are absent")
+		}
+		if journey.Monitored.ArrivalTime != nil && len(*journey.Monitored.ArrivalTime) == 0 {
+			slog.Warn("arrival time is empty, skipping")
+			continue
+		}
+		if journey.Monitored.DepartureTime != nil && len(*journey.Monitored.DepartureTime) == 0 {
+			slog.Warn("departure time is empty, skipping")
+			continue
 		}
 		var t time.Time
 		if journey.Monitored.ArrivalTime != nil {
